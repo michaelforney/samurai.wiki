@@ -8,10 +8,11 @@ SAMU(1) - General Commands Manual
 
 **samu**
 \[**-C**&nbsp;*dir*]
-\[**-d**&nbsp;*debugmode*]
+\[**-d**&nbsp;*debugflag*]
 \[**-f**&nbsp;*buildfile*]
 \[**-j**&nbsp;*maxjobs*]
 \[**-k**&nbsp;*maxfail*]
+\[**-w**&nbsp;*warnflag=action*]
 \[**-v**]
 \[*target...*]  
 **samu**
@@ -19,7 +20,13 @@ SAMU(1) - General Commands Manual
 \[**-f**&nbsp;*buildfile*]
 **-t**&nbsp;**clean**
 \[**-gr**]
-\[*target...*]
+\[*target...*]  
+**samu**
+\[**-C**&nbsp;*dir*]
+\[**-f**&nbsp;*buildfile*]
+**-t**&nbsp;**compdb**
+\[**-x**]
+\[*rule...*]
 
 # DESCRIPTION
 
@@ -51,6 +58,12 @@ rules are only removed if
 **-g**
 is specified.
 
+If the
+**compdb**
+tool is used, a compilation database
+([https://clang.llvm.org/docs/JSONCompilationDatabase.html](https://clang.llvm.org/docs/JSONCompilationDatabase.html))
+is printed instead.
+
 # OPTIONS
 
 **-C**
@@ -61,12 +74,23 @@ is specified.
 
 **-d**
 
-> Enable debug output.
-> If
-> *debugmode*
-> is
-> **explain**,
-> print messages explaining why outputs were dirty.
+> Enable a debugging option.
+> This flag may be specified multiple times to enable multiple debugging options.
+> Possible values for
+> *debugflag*
+> are:
+
+> **explain**
+
+> > Print messages explaining why outputs were dirty.
+
+> **keepdepfile**
+
+> > Don't remove $depfile after it was parsed.
+
+> **keeprsp**
+
+> > Don't remove $rspfile after job completion or failure.
 
 **-f**
 
@@ -79,26 +103,48 @@ is specified.
 > Run up to
 > *maxjobs*
 > jobs in parallel (default based on number of CPUs).
+> If zero, allow unlimited concurrent jobs.
 
 **-k**
 
 > Allow up to
 > *maxfail*
 > job failures.
-> If not positive, allow any number of job failures.
+> If negative or zero, allow any number of job failures.
 
 **-v**
 
 > Print full commands instead of just
 > **description**.
 
+**-w**
+
+> Control how certain errors are handled.
+> If
+> *warnflag*
+> is
+> **dupbuild**,
+> *action*
+> specifies what to do if an output is listed in multiple build edges.
+> If
+> *action*
+> is
+> **err**,
+> treat it like an error and fail.
+> If
+> *action*
+> is
+> **warn**,
+> only print a diagnostic message.
+
 **-t**
 
 > Instead of building, invoke a subtool.
 > All arguments and flags after the subtool are interpreted by the subtool.
-> Currently,
+> The currently supported subtools are
 > **clean**
-> is the only subtool.
+> and
+> **compdb**.
 
 **-g**
 
@@ -112,8 +158,65 @@ is specified.
 > are interpreted as rules, and all outputs of actions with the specified rule
 > types will be cleaned instead.
 
+**-x**
+
+> When printing a compilation database, replace @$rspfile with $rspfile\_content (with &lt;blank&gt; in place of &lt;newline&gt;).
+
+# ENVIRONMENT
+
+`SAMUFLAGS`
+
+> Options for
+> **samu**
+> that get applied before those specified on the command-line.
+> The only options allowed in
+> `SAMUFLAGS`
+> are
+> **-v**
+> and
+> **-j**.
+
+`NINJA_STATUS`
+
+> The status output printed to the left of each rule description, using printf-like conversion specifiers.
+> If unset, the default is "\[%s/%t] ".
+
+> Available conversion specifiers:
+
+> **%s**
+
+> > Number of started jobs.
+
+> **%f**
+
+> > Number of finished jobs.
+
+> **%t**
+
+> > Total number of jobs.
+
+> **%r**
+
+> > Number of running jobs.
+
+> **%u**
+
+> > Number of remaining jobs.
+
+> **%p**
+
+> > Percentage of completed jobs.
+
+> **%e**
+
+> > Elapsed time in seconds (to 3 decimal places).
+
+> **%%**
+
+> > The '%' character.
+
 # SEE ALSO
 
 make(1)
 
-February 27, 2018
+January 26, 2020
